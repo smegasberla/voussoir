@@ -51,6 +51,16 @@ described under [Compatibility](../README.md#compatibility) in the README.
   the first so a break fails on the commit that caused it instead of nine minutes
   later in the emulator job.
 
+  Its first version committed the sin it was written against: a missing Android
+  target printed `SKIP` and still exited 0, so a host without `rustup` on `PATH`
+  reported `mobile targets: ok` having compiled nothing. A missing Android target
+  is now a failure, because any Linux or macOS host can prove it with
+  `rustup target add` and the CI job installs both before calling the script.
+  iOS stays a non-failing `unverified`, because no host without the Apple SDK can
+  prove it and failing would be red on every non-Mac run. `--allow-skip` accepts a
+  reduced check for a host that genuinely cannot, and CI never passes it. An
+  unknown argument exits 2 instead of being ignored.
+
 - `baseline/` and `probe/` declare `license = "MIT"` instead of being exempted in
   `deny.toml`: an exemption list is a place a real unlicensed dependency could
   hide, and both crates are ours.
